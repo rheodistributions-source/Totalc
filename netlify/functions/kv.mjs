@@ -18,8 +18,24 @@ async function dailyBackup(s, cur) {
 }
 async function trim(s, prefix, keep) {
   const { blobs } = await s.list({ prefix });
-  const keys = blobs.map((b) => b.key).filter((k) => !k.includes("before-restore")).sort();
+  const keys = blobs.map((b) => b.key).filter((k) => !k.includes("before-")).sort();   // copies made before a restore / a new build are kept apart
   for (const k of keys.slice(0, Math.max(0, keys.length - keep))) await s.delete(k);
+}
+// BUILD SNAPSHOT (build 118): the first save that comes from a newer build first keeps a full copy of all data exactly
+// as it was before the new build touched it ("bak:<day>-before-build-<n>", shown on /backups.html). The last 10 are kept.
+let knownBuild = 0;
+async function buildSnapshot(s, req, cur) {
+  const b = Math.floor(Number(req.headers.get("x-tcs-build")) || 0);
+  if (!(b > 0) || b <= knownBuild || !cur || !cur.value) return;
+  const seen = Math.floor(Number(await s.get("meta:build")) || 0);
+  if (b > seen) {
+    await s.set("bak:" + today() + "-before-build-" + b, cur.value);
+    await s.set("meta:build", String(b));
+    const { blobs } = await s.list({ prefix: "bak:" });
+    const old = blobs.map((x) => x.key).filter((k) => k.includes("-before-build-")).sort();
+    for (const k of old.slice(0, Math.max(0, old.length - 10))) await s.delete(k);
+  }
+  knownBuild = Math.max(b, seen);
 }
 export default async (req, context) => {
   const u = new URL(req.url), key = u.searchParams.get("key"), op = u.searchParams.get("op");
@@ -120,6 +136,7 @@ export default async (req, context) => {
         }
         if (keepPrev && pst) nst = { ...nst, sysLock: pl };
       } catch (e) { /* if anything is odd, save normally */ }
+      try { await buildSnapshot(s, req, cur); } catch (e) { console.log("build snapshot failed", e && e.message); }   // never blocks a save
       let outValue = JSON.stringify(nst);
       if (merged && outValue === body.value) merged = false;
       const v = newV();
