@@ -3,12 +3,36 @@
   functions = "netlify/functions"
 
 [[headers]]
+  for = "/version.json"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
   for = "/sw.js"
   [headers.values]
     Cache-Control = "no-cache"
     Service-Worker-Allowed = "/"
 
+# Old Home Screen icons opened "/" (no page there). Send them to the main page.
+[[redirects]]
+  from = "/"
+  to = "/1_TCS_Total_Control_System.html"
+  status = 302
+
 [[redirects]]
   from = "/scan"
   to = "/scan.html"
   status = 200
+
+# Build notes are for Top Management only - never served on the website.
+[[redirects]]
+  from = "/README-DEPLOY.txt"
+  to = "/404.html"
+  status = 404
+  force = true
+
+[[redirects]]
+  from = "/UPLOAD-STEPS.txt"
+  to = "/404.html"
+  status = 404
+  force = true

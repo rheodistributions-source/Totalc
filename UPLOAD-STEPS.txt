@@ -1,0 +1,52 @@
+TCS BUILD 118 - HOW TO UPLOAD TO GITHUB (rheodistributions-source/Totalc)
+==========================================================================
+Your employees' progress is NOT in these files. It lives in the Netlify storage and is never touched by an upload.
+Before you start: make sure nobody is in the middle of typing a big quotation (open pages update themselves).
+
+ON AN iPHONE
+1. Save the zip: tap TCS-GitHub-Upload_118.zip in the chat > Share > Save to Files > On My iPhone > Save.
+2. Open the Files app, find the zip and TAP it once. A folder "TCS-GitHub-Upload_118" appears. Open it.
+   You will see 22 files and a folder called "netlify" (inside it a folder "functions" with 15 files).
+3. In Safari open: https://github.com/rheodistributions-source/Totalc  (log in if asked).
+   If you do not see an "Add file" button: tap "aA" in the address bar > "Request Desktop Website".
+
+   UPLOAD A - the server files first (folder netlify/functions):
+4. On GitHub tap the folder "netlify", then the folder "functions".
+5. Tap "Add file" > "Upload files" > "choose your files".
+6. In the Files window go into TCS-GitHub-Upload_118 > netlify > functions. Tap "Select" (top right), select ALL
+   15 files (the .mjs files), tap "Open".
+7. Wait until every file shows in the list (no spinning). Scroll down, type "Build 118 server", tap "Commit changes".
+
+   UPLOAD B - the pages and the rest (main folder):
+8. Go back to the main page of the repository (tap "Totalc" at the top).
+9. Tap "Add file" > "Upload files" > "choose your files".
+10. Go into TCS-GitHub-Upload_118 (the main folder, NOT netlify). Tap "Select", select ALL the files
+    (1_TCS_Total_Control_System.html ... version.json - 22 files; do NOT select the "netlify" folder). Tap "Open".
+11. Wait until all 22 are listed. Type "Build 118", tap "Commit changes".
+
+ON A COMPUTER (easier)
+1. Unzip TCS-GitHub-Upload_118.zip.
+2. Open https://github.com/rheodistributions-source/Totalc > "Add file" > "Upload files".
+3. Open the unzipped folder, select EVERYTHING inside it (all files AND the "netlify" folder) and drag it onto the
+   GitHub page. GitHub keeps the folders. Wait until all files are listed, type "Build 118", "Commit changes".
+
+AFTER THE UPLOAD (2-3 minutes)
+- Netlify builds the site by itself after each commit (about 1 minute each).
+- Check: https://totalcontrolz.netlify.app/version.json must show {"build":118}
+- Open the CEO page, tap "Open the War Room": the blue "Employee profiles" button must be there.
+- Open pages refresh themselves. If a phone still shows the old look, close the page and open it again.
+- If anything looks wrong, nothing is lost: https://totalcontrolz.netlify.app/backups.html has a copy made just
+  before build 118 (Top Management code needed to restore).
+
+THE LINKS
+  Main page (reception, mechanics, leaderboard): https://totalcontrolz.netlify.app/1_TCS_Total_Control_System.html
+  CEO:                                          https://totalcontrolz.netlify.app/2_CEO_Page.html
+  Master Control:                              https://totalcontrolz.netlify.app/3_Operations_Officer_Page.html
+  Warehouse entrance keypad:                     https://totalcontrolz.netlify.app/4_Warehouse_Entrance_Keypad.html
+  CFO:                                          https://totalcontrolz.netlify.app/5_CFO_Page.html
+  Backups (restore):                             https://totalcontrolz.netlify.app/backups.html
+  Build check:                                   https://totalcontrolz.netlify.app/version.json
+
+PHONE ALERTS (once, on each Top Management phone, after this upload)
+  Open the dashboard link in Safari > Share > Add to Home Screen > open it from the new icon > enter the code >
+  tap the yellow "Turn on alerts" > Allow. (iPhone alerts only work from the Home Screen icon.)

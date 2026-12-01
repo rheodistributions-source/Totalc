@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TCS | Daily backups</title>
+<style>body{margin:0;background:#1B1D1F;color:#ECEAE4;font:16px Helvetica,Arial,sans-serif;padding:18px;max-width:640px;margin:auto}
+h1{font-size:20px;color:#F0B429}input{width:100%;box-sizing:border-box;background:#232629;color:#ECEAE4;border:1px solid #3A3F44;border-radius:8px;padding:10px;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#232629;border-radius:10px;padding:10px 12px;margin:8px 0}
+button{padding:10px 14px;border:0;border-radius:8px;font-weight:800;background:#F0B429;color:#111;font-size:14px}
+pre{background:#232629;border-radius:8px;padding:10px;white-space:pre-wrap;font-size:13px}.ok{color:#7CC27B}.bad{color:#E06B5B}.m{color:#9AA0A6;font-size:13px}</style></head><body>
+<h1>TCS daily backups</h1>
+<p class="m">Every day the system keeps a copy of all data exactly as it was before the first save of that day (last 30 days).
+You never need this for a deploy: deploying a new build does not touch the data. Use it only if something was deleted by mistake.</p>
+<p>Top Management code:</p><input id="c" type="password" inputmode="numeric" placeholder="Code">
+<div id="list"><p class="m">Loading...</p></div>
+<pre id="out">Waiting...</pre>
+<script>
+var $=function(i){return document.getElementById(i)},K="klb-ops-state-v2";
+function say(m,c){$("out").className=c||"";$("out").textContent=m}
+function load(){fetch("/api/kv?key="+K+"&op=backups",{cache:"no-store"}).then(function(r){return r.json()}).then(function(d){
+  var l=d.backups||[];if(!l.length){$("list").innerHTML='<p class="m">No backups yet. The first one is made with the first save of the day.</p>';return}
+  $("list").innerHTML="";l.forEach(function(day){var r=document.createElement("div");r.className="row";
+    r.innerHTML="<div><b></b><div class='m'></div></div>";var bb=day.match(/before-build-(\d+)/);r.querySelector("b").textContent=bb?day.slice(0,10)+" (copy made just before build "+bb[1]+")":day.indexOf("before-restore")>0?day.slice(0,10)+" (copy made before a restore)":day;
+    r.querySelector(".m").textContent=bb?"Everything exactly as it was when the new build was first opened":day.indexOf("before-restore")>0?"":"The system as it was at the start of this day";
+    var b=document.createElement("button");b.textContent="Restore";b.onclick=function(){restore(day)};r.appendChild(b);$("list").appendChild(r)})}).catch(function(e){say("Could not load backups: "+e.message,"bad")})}
+function restore(day){
+  if(!$("c").value){say("Type the Top Management code first.","bad");return}
+  if(!confirm("Put the whole system back to "+day+"?\n\nEverything saved after that is replaced. A copy of the system as it is now is kept first, so this can be undone."))return;
+  say("Restoring...");fetch("/api/kv?key="+K+"&op=restore&day="+encodeURIComponent(day),{method:"POST",headers:{"x-unlock-code":$("c").value}})
+  .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||r.status);return d})})
+  .then(function(d){say("DONE. The system is back to "+d.restored+". Open pages update by themselves within a few seconds.","ok");load()})
+  .catch(function(e){say("Restore failed: "+e.message,"bad")})}
+load();
+</script></body></html>
